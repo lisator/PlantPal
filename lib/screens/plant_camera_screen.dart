@@ -1,5 +1,7 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:image_picker/image_picker.dart';
 
 class PlantCameraScreen extends StatefulWidget {
   const PlantCameraScreen({super.key});
@@ -10,6 +12,7 @@ class PlantCameraScreen extends StatefulWidget {
 
 class _PlantCameraScreenState extends State<PlantCameraScreen> {
   CameraController? _controller;
+  final ImagePicker _webPicker = ImagePicker();
 
   bool _isInitializing = true;
   bool _isTakingPicture = false;
@@ -26,7 +29,48 @@ class _PlantCameraScreenState extends State<PlantCameraScreen> {
   @override
   void initState() {
     super.initState();
-    _initializeCamera();
+    if (kIsWeb) {
+      _isInitializing = false;
+    } else {
+      _initializeCamera();
+    }
+  }
+
+  Future<void> _pickWebImage(ImageSource source) async {
+    if (_isTakingPicture) return;
+
+    setState(() {
+      _isTakingPicture = true;
+    });
+
+    try {
+      final XFile? image = await _webPicker.pickImage(
+        source: source,
+        preferredCameraDevice: CameraDevice.rear,
+        imageQuality: 85,
+      );
+
+      if (!mounted) return;
+
+      if (image != null) {
+        Navigator.pop(context, image);
+      }
+    } catch (e) {
+      debugPrint('Web image picker error: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not access camera or photos. Please try again.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isTakingPicture = false;
+        });
+      }
+    }
   }
 
   Future<void> _initializeCamera() async {
@@ -291,8 +335,92 @@ class _PlantCameraScreenState extends State<PlantCameraScreen> {
     super.dispose();
   }
 
+  Widget _buildWebCaptureView() {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        title: const Text('Scan Plant'),
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Icon(
+                Icons.local_florist_outlined,
+                color: Color(0xFF4CAF50),
+                size: 72,
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                'Capture or Upload a Plant Photo',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Keep the plant centered, well lit, and in focus for accurate identification.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white70, fontSize: 15),
+              ),
+              const SizedBox(height: 36),
+              ElevatedButton.icon(
+                onPressed: _isTakingPicture
+                    ? null
+                    : () => _pickWebImage(ImageSource.camera),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF2F6B3F),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                icon: const Icon(Icons.camera_alt),
+                label: const Text(
+                  'Take Photo',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+              ),
+              const SizedBox(height: 14),
+              OutlinedButton.icon(
+                onPressed: _isTakingPicture
+                    ? null
+                    : () => _pickWebImage(ImageSource.gallery),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Colors.white54),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                icon: const Icon(Icons.photo_library_outlined),
+                label: const Text(
+                  'Choose from Photo Library',
+                  style: TextStyle(fontSize: 16),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb) {
+      return _buildWebCaptureView();
+    }
     if (_isInitializing) {
       return const Scaffold(
         backgroundColor: Colors.black,
