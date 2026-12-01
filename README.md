@@ -1,5 +1,5 @@
 
-# 🌱 PlantPal
+# 🌱💅 PlantPal
 
 **Grow together, one leaf at a time.**
 
@@ -371,7 +371,7 @@ PlantPal was developed collaboratively as a Computer Science Senior Project at N
 
 ---
 
-**PlantPal — Grow together, one leaf at a time. 🌱**
+**PlantPal — Grow together, one leaf at a time. 🌱💅**
 
 
 
