@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
@@ -14,13 +15,17 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
-  final TextEditingController nameController = TextEditingController();
+  final TextEditingController nameController =
+      TextEditingController();
 
-  final TextEditingController usernameController = TextEditingController();
+  final TextEditingController usernameController =
+      TextEditingController();
 
-  final TextEditingController emailController = TextEditingController();
+  final TextEditingController emailController =
+      TextEditingController();
 
-  final TextEditingController passwordController = TextEditingController();
+  final TextEditingController passwordController =
+      TextEditingController();
 
   final TextEditingController confirmPasswordController =
       TextEditingController();
@@ -51,57 +56,67 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   // Check that the username uses valid characters.
   bool _validUsername(String username) {
-    return RegExp(r'^[a-zA-Z0-9_]{3,20}$').hasMatch(username);
+    return RegExp(
+      r'^[a-zA-Z0-9_]{3,20}$',
+    ).hasMatch(username);
+  }
+
+  // Display an error or information message.
+  void _showMessage(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+        ),
+      );
   }
 
   // Create the user's account using Firebase.
   Future<void> _register() async {
+    if (_isLoading) return;
+
     final String name = nameController.text.trim();
     final String username = usernameController.text.trim();
     final String email = emailController.text.trim();
     final String password = passwordController.text;
-    final String confirmPassword = confirmPasswordController.text;
+    final String confirmPassword =
+        confirmPasswordController.text;
 
+    // Make sure all fields are completed.
     if (name.isEmpty ||
         username.isEmpty ||
         email.isEmpty ||
         password.isEmpty ||
         confirmPassword.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please complete all fields.')),
-      );
+      _showMessage('Please complete all fields.');
       return;
     }
 
+    // Validate the username.
     if (!_validUsername(username)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Username must be 3-20 characters and only '
-            'contain letters, numbers, or underscores.',
-          ),
-        ),
+      _showMessage(
+        'Username must be 3-20 characters and only '
+        'contain letters, numbers, or underscores.',
       );
       return;
     }
 
+    // Validate password strength.
     if (!_isStrongPassword(password)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Password must be at least 8 characters and '
-            'contain an uppercase letter, lowercase letter, '
-            'and number.',
-          ),
-        ),
+      _showMessage(
+        'Password must be at least 8 characters and '
+        'contain an uppercase letter, lowercase letter, '
+        'and number.',
       );
       return;
     }
 
+    // Make sure passwords match.
     if (password != confirmPassword) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Passwords do not match.')));
+      _showMessage('Passwords do not match.');
       return;
     }
 
@@ -110,15 +125,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     });
 
     try {
-      final bool available = await _databaseService.isUsernameAvailable(
-        username,
-      );
-
-      if (!available) {
-        throw Exception('That username is already taken.');
-      }
-
-      final user = await _authService.signUpWithEmailAndPassword(
+      // STEP 1:
+      // Create a Firebase Authentication account first.
+      // This signs in the new user and allows authorized
+      // Firestore operations under the current security rules.
+      final user =
+          await _authService.signUpWithEmailAndPassword(
         email,
         password,
       );
@@ -127,8 +139,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
         throw Exception('Unable to create account.');
       }
 
+      // STEP 2:
+      // Check username availability after authentication.
+      final bool available =
+          await _databaseService.isUsernameAvailable(
+        username,
+      );
+
+      if (!available) {
+        // Delete the newly created Authentication account
+        // because the username is already taken.
+        await user.delete();
+
+        throw Exception(
+          'That username is already taken. '
+          'Please choose another username.',
+        );
+      }
+
+      // STEP 3:
+      // Save the user's display name to Firebase Authentication.
       await user.updateDisplayName(name);
 
+      // STEP 4:
+      // Create the Firestore profile.
       await _databaseService.addUser(
         uid: user.uid,
         email: user.email ?? email,
@@ -136,23 +170,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
         username: username,
       );
 
+      // STEP 5:
+      // Sign out so the user can log in using the login screen.
       await _authService.signOut();
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Account created successfully!')),
-      );
+      _showMessage('Account created successfully!');
 
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => const LoginScreen()),
+        MaterialPageRoute(
+          builder: (context) => const LoginScreen(),
+        ),
       );
     } catch (e) {
-      if (!mounted) return;
+      debugPrint('Registration error: $e');
 
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Registration failed: $e')));
+      _showMessage(
+        'Registration failed: $e',
+      );
     } finally {
       if (mounted) {
         setState(() {
@@ -177,21 +214,39 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return InputDecoration(
       labelText: label,
       hintText: hint,
-      labelStyle: TextStyle(color: PlantPalColors.secondaryText(context)),
-      hintStyle: TextStyle(color: PlantPalColors.secondaryText(context)),
-      floatingLabelStyle: TextStyle(color: accent),
-      prefixIcon: Icon(icon, color: accent),
+      labelStyle: TextStyle(
+        color: PlantPalColors.secondaryText(context),
+      ),
+      hintStyle: TextStyle(
+        color: PlantPalColors.secondaryText(context),
+      ),
+      floatingLabelStyle: TextStyle(
+        color: accent,
+      ),
+      prefixIcon: Icon(
+        icon,
+        color: accent,
+      ),
       suffixIcon: suffixIcon,
       filled: true,
-      fillColor: isDark ? const Color(0xFF304237) : Colors.white,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+      fillColor: isDark
+          ? const Color(0xFF304237)
+          : Colors.white,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+      ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: border),
+        borderSide: BorderSide(
+          color: border,
+        ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: accent, width: 2),
+        borderSide: BorderSide(
+          color: accent,
+          width: 2,
+        ),
       ),
     );
   }
@@ -202,16 +257,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final background = PlantPalColors.background(context);
     final cardColor = PlantPalColors.card(context);
     final textColor = PlantPalColors.text(context);
-    final secondaryText = PlantPalColors.secondaryText(context);
+    final secondaryText =
+        PlantPalColors.secondaryText(context);
     final accent = PlantPalColors.accent(context);
     final borderColor = PlantPalColors.border(context);
-    final softBackground = PlantPalColors.softBackground(context);
+    final softBackground =
+        PlantPalColors.softBackground(context);
 
     return Scaffold(
       backgroundColor: background,
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 500),
+          constraints: const BoxConstraints(
+            maxWidth: 500,
+          ),
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Column(
@@ -223,7 +282,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     color: softBackground,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.eco_outlined, size: 60, color: accent),
+                  child: Icon(
+                    Icons.eco_outlined,
+                    size: 60,
+                    color: accent,
+                  ),
                 ),
 
                 const SizedBox(height: 16),
@@ -243,7 +306,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 Text(
                   'Create an account and start your plant journey!',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 14, color: secondaryText),
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: secondaryText,
+                  ),
                 ),
 
                 const SizedBox(height: 24),
@@ -254,10 +320,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   decoration: BoxDecoration(
                     color: cardColor,
                     borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: borderColor),
+                    border: Border.all(
+                      color: borderColor,
+                    ),
                   ),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    crossAxisAlignment:
+                        CrossAxisAlignment.stretch,
                     children: [
                       Text(
                         'Create Account',
@@ -273,7 +342,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       // Name
                       TextField(
                         controller: nameController,
-                        textCapitalization: TextCapitalization.words,
+                        textCapitalization:
+                            TextCapitalization.words,
                         textInputAction: TextInputAction.next,
                         style: TextStyle(color: textColor),
                         cursorColor: accent,
@@ -305,7 +375,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       // Email
                       TextField(
                         controller: emailController,
-                        keyboardType: TextInputType.emailAddress,
+                        keyboardType:
+                            TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         style: TextStyle(color: textColor),
                         cursorColor: accent,
@@ -341,7 +412,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                             onPressed: () {
                               setState(() {
-                                _obscurePassword = !_obscurePassword;
+                                _obscurePassword =
+                                    !_obscurePassword;
                               });
                             },
                           ),
@@ -354,7 +426,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         'Use at least 8 characters, including an '
                         'uppercase letter, lowercase letter, '
                         'and number.',
-                        style: TextStyle(color: secondaryText, fontSize: 12),
+                        style: TextStyle(
+                          color: secondaryText,
+                          fontSize: 12,
+                        ),
                       ),
 
                       const SizedBox(height: 14),
@@ -367,7 +442,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         style: TextStyle(color: textColor),
                         cursorColor: accent,
                         onSubmitted: (_) {
-                          if (!_isLoading) _register();
+                          if (!_isLoading) {
+                            _register();
+                          }
                         },
                         decoration: _fieldDecoration(
                           context,
@@ -385,7 +462,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                             onPressed: () {
                               setState(() {
-                                _obscurePassword = !_obscurePassword;
+                                _obscurePassword =
+                                    !_obscurePassword;
                               });
                             },
                           ),
@@ -399,20 +477,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         width: double.infinity,
                         child: FilledButton(
                           style: FilledButton.styleFrom(
-                            backgroundColor: PlantPalColors.forest,
+                            backgroundColor:
+                                PlantPalColors.forest,
                             foregroundColor: Colors.white,
-                            disabledBackgroundColor: PlantPalColors.sage,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            disabledBackgroundColor:
+                                PlantPalColors.sage,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 16,
+                            ),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius:
+                                  BorderRadius.circular(14),
                             ),
                           ),
-                          onPressed: _isLoading ? null : _register,
+                          onPressed:
+                              _isLoading ? null : _register,
                           child: _isLoading
                               ? const SizedBox(
                                   width: 22,
                                   height: 22,
-                                  child: CircularProgressIndicator(
+                                  child:
+                                      CircularProgressIndicator(
                                     color: Colors.white,
                                     strokeWidth: 2,
                                   ),
@@ -421,7 +506,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   'Create Account',
                                   style: TextStyle(
                                     fontSize: 16,
-                                    fontWeight: FontWeight.bold,
+                                    fontWeight:
+                                        FontWeight.bold,
                                   ),
                                 ),
                         ),
@@ -434,10 +520,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 Text(
                   'Already have an account?',
-                  style: TextStyle(color: textColor),
+                  style: TextStyle(
+                    color: textColor,
+                  ),
                 ),
 
-                // Back to Login
+                // Back to Login.
                 TextButton(
                   onPressed: _isLoading
                       ? null
@@ -445,7 +533,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           Navigator.pushReplacement(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const LoginScreen(),
+                              builder: (context) =>
+                                  const LoginScreen(),
                             ),
                           );
                         },
