@@ -239,9 +239,26 @@ class _UploadScreenState extends State<UploadScreen> {
 
       final scientificName = firstSuggestion['name'].toString();
 
-      final confidence = (firstSuggestion['probability'] as num).toDouble();
+     final confidence = (firstSuggestion['probability'] as num).toDouble();
 
-      final plantDetails = firstSuggestion['details'] as Map<String, dynamic>?;
+        const minimumConfidence = 0.20;
+
+        if (confidence < minimumConfidence) {
+          if (!mounted) return;
+
+          setState(() {
+            _clearResults();
+            _errorMessage =
+                'Unable to confidently identify a plant in this image. '
+                'The highest match was only '
+                '${(confidence * 100).toStringAsFixed(1)}%. '
+                'Try another photo with the plant centered and clearly visible.';
+          });
+
+          return;
+        }
+
+        final plantDetails = firstSuggestion['details'] as Map<String, dynamic>?;
 
       final commonNames = (plantDetails?['common_names'] as List?) ?? [];
 
