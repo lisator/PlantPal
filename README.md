@@ -120,6 +120,8 @@ For local web use:
 flutter run -d chrome
 ```
 
+## For more information on Plantpal, look at this link
+
 ## Acknowledgments
 
 Developed at New Mexico State University. PlantPal uses plant information and analysis services from Kindwise, Perenual, Wikipedia, and Google Gemini, with backend support from Firebase, Cloudinary, and Cloudflare.
