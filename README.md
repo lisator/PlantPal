@@ -119,7 +119,6 @@ For local web use:
 ```bash
 flutter run -d chrome
 ```
-
 ## Broader Impact
 
 PlantPal makes plant care more accessible by helping users identify plants, recognize potential health concerns, and develop better plant care habits. The application supports both beginners and experienced plant owners by providing accessible care information, personalized reminders, and plant management tools.
@@ -147,8 +146,8 @@ Future development will focus on improving usability, security, reliability, and
 
 These improvements aim to provide a safer, more reliable, and user-friendly experience while increasing the usefulness of PlantPal for its community.
 
-## For more information on Plantpal, look at this link
-
 ## Acknowledgments
 
 Developed at New Mexico State University. PlantPal uses plant information and analysis services from Kindwise, Perenual, Wikipedia, and Google Gemini, with backend support from Firebase, Cloudinary, and Cloudflare.
+
+## For more information on Plantpal, look at this link
