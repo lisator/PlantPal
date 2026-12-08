@@ -120,6 +120,33 @@ For local web use:
 flutter run -d chrome
 ```
 
+## Broader Impact
+
+PlantPal makes plant care more accessible by helping users identify plants, recognize potential health concerns, and develop better plant care habits. The application supports both beginners and experienced plant owners by providing accessible care information, personalized reminders, and plant management tools.
+
+The Community feature encourages collaboration, knowledge sharing, and connections among plant enthusiasts. PlantPal also promotes environmental awareness, responsible plant ownership, and sustainable living.
+
+## Future Work
+
+Future development will focus on improving usability, security, reliability, and the accuracy of plant analysis.
+
+### Community, Profile, and Security
+
+- Provide clearer feedback when character limits are reached.
+- Strengthen username and biography validation.
+- Investigate and improve saved-post accessibility.
+- Restrict unauthorized image access for private content.
+- Expand automated Firebase security rule testing.
+
+### Plant Identification and Health Analysis
+
+- Provide more user-friendly and informative error messages.
+- Validate uploaded images to ensure they contain plants.
+- Display warnings when analysis results have low confidence.
+- Filter unnecessary treatment recommendations to provide more relevant care guidance.
+
+These improvements aim to provide a safer, more reliable, and user-friendly experience while increasing the usefulness of PlantPal for its community.
+
 ## For more information on Plantpal, look at this link
 
 ## Acknowledgments
