@@ -335,6 +335,8 @@ class _PlantCameraScreenState extends State<PlantCameraScreen> {
     super.dispose();
   }
 
+  // builds a simple view for web users to either take a photo or upload one from their device.
+  // ImagePicker does not support camera preview on web, so we cannot show a live camera feed.
   Widget _buildWebCaptureView() {
     return Scaffold(
       backgroundColor: Colors.black,
@@ -418,6 +420,7 @@ class _PlantCameraScreenState extends State<PlantCameraScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // if the app is running on the web, show a simple capture/upload view instead of the camera preview.
     if (kIsWeb) {
       return _buildWebCaptureView();
     }
