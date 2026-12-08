@@ -1,11 +1,40 @@
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../services/cloudinary_service.dart';
 import '../services/database_service.dart';
 import '../theme/plantpal_colors.dart';
+
+// Count words in the post description.
+int _countPostWords(String text) {
+  return RegExp(r'\S+').allMatches(text).length;
+}
+
+// Prevent users from entering more than 10,000 words.
+class _PostWordLimitFormatter extends TextInputFormatter {
+  const _PostWordLimitFormatter({
+    required this.onLimitReached,
+  });
+
+  final VoidCallback onLimitReached;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    if (_countPostWords(newValue.text) > 10000) {
+      onLimitReached();
+      return oldValue;
+    }
+
+    return newValue;
+  }
+}
 
 class AddPostScreen extends StatefulWidget {
   const AddPostScreen({super.key});
@@ -27,9 +56,13 @@ class _AddPostScreenState extends State<AddPostScreen> {
   bool _isPosting = false;
   bool _isSelectingImage = false;
   bool _showPhotoTips = true;
+  bool _wordLimitWarningQueued = false;
+
+  int _descriptionWordCount = 0;
 
   static const int _maxPhotos = 5;
   static const int _maxImageBytes = 10 * 1024 * 1024;
+  static const int _maxWords = 10000;
 
   static const Color _forest = PlantPalColors.forest;
 
@@ -51,12 +84,34 @@ class _AddPostScreenState extends State<AddPostScreen> {
     super.dispose();
   }
 
+  // Display messages to the user.
   void _showMessage(String message) {
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+      ),
     );
+  }
+
+  // Warn when a user attempts to exceed the word limit.
+  void _warnWordLimit() {
+    if (_wordLimitWarningQueued) return;
+
+    _wordLimitWarningQueued = true;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _wordLimitWarningQueued = false;
+
+      if (!mounted) return;
+
+      _showMessage(
+        'You have reached the 10,000-word limit. '
+        'Remove words before adding more.',
+      );
+    });
   }
 
   // Check file size and image format.
@@ -74,10 +129,19 @@ class _AddPostScreenState extends State<AddPostScreen> {
 
       final extension = image.name.split('.').last.toLowerCase();
 
-      const allowed = {'jpg', 'jpeg', 'png', 'heic', 'heif', 'webp'};
+      const allowed = {
+        'jpg',
+        'jpeg',
+        'png',
+        'heic',
+        'heif',
+        'webp',
+      };
 
       if (!allowed.contains(extension)) {
-        _showMessage('Choose a JPG, PNG, HEIC, HEIF, or WebP picture.');
+        _showMessage(
+          'Choose a JPG, PNG, HEIC, HEIF, or WebP picture.',
+        );
         return false;
       }
 
@@ -101,7 +165,9 @@ class _AddPostScreenState extends State<AddPostScreen> {
         continue;
       }
 
-      if (_selectedImages.any((selected) => selected.path == image.path)) {
+      if (_selectedImages.any(
+        (selected) => selected.path == image.path,
+      )) {
         skipped++;
         continue;
       }
@@ -201,9 +267,10 @@ class _AddPostScreenState extends State<AddPostScreen> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
+
                   const SizedBox(height: 16),
 
-                  // Photo preview adapts to phone screen height.
+                  // Photo preview.
                   SizedBox(
                     width: double.infinity,
                     height: screenSize.height * 0.38,
@@ -216,9 +283,14 @@ class _AddPostScreenState extends State<AddPostScreen> {
                           child: Image.memory(
                             bytes,
                             fit: BoxFit.contain,
-                            errorBuilder: (context, error, stack) {
-                              return const Text(
+                            errorBuilder: (
+                              context,
+                              error,
+                              stackTrace,
+                            ) {
+                              return Text(
                                 'Unable to display the preview.',
+                                style: TextStyle(color: _text),
                               );
                             },
                           ),
@@ -241,7 +313,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
 
                   const SizedBox(height: 20),
 
-                  // Buttons wrap instead of overflowing to the side.
+                  // Buttons wrap on smaller screens.
                   Wrap(
                     alignment: WrapAlignment.center,
                     crossAxisAlignment: WrapCrossAlignment.center,
@@ -290,7 +362,6 @@ class _AddPostScreenState extends State<AddPostScreen> {
       },
     );
   }
-
 
   // Take a photo and allow retaking it.
   Future<void> _takePhoto() async {
@@ -377,12 +448,16 @@ class _AddPostScreenState extends State<AddPostScreen> {
               children: [
                 SizedBox(
                   width: double.infinity,
-                  height: MediaQuery.sizeOf(dialogContext).height * 0.75,
+                  height:
+                      MediaQuery.sizeOf(dialogContext).height * 0.75,
                   child: InteractiveViewer(
                     minScale: 1,
                     maxScale: 5,
                     child: Center(
-                      child: Image.memory(bytes, fit: BoxFit.contain),
+                      child: Image.memory(
+                        bytes,
+                        fit: BoxFit.contain,
+                      ),
                     ),
                   ),
                 ),
@@ -395,7 +470,8 @@ class _AddPostScreenState extends State<AddPostScreen> {
                       backgroundColor: Colors.black54,
                       foregroundColor: Colors.white,
                     ),
-                    onPressed: () => Navigator.pop(dialogContext),
+                    onPressed: () =>
+                        Navigator.pop(dialogContext),
                     icon: const Icon(Icons.close),
                   ),
                 ),
@@ -427,8 +503,11 @@ class _AddPostScreenState extends State<AddPostScreen> {
       return;
     }
 
-    if (description.length > 1000) {
-      _showMessage('Description cannot exceed 1000 characters.');
+    // Validate word count before posting.
+    if (_countPostWords(description) > _maxWords) {
+      _showMessage(
+        'Description cannot exceed 10,000 words.',
+      );
       return;
     }
 
@@ -451,7 +530,8 @@ class _AddPostScreenState extends State<AddPostScreen> {
           return;
         }
 
-        final imageUrl = await _cloudinaryService.uploadImage(image);
+        final imageUrl =
+            await _cloudinaryService.uploadImage(image);
 
         if (imageUrl.trim().isEmpty) {
           throw StateError('An image upload failed.');
@@ -520,7 +600,9 @@ class _AddPostScreenState extends State<AddPostScreen> {
 
                     if (!snapshot.hasData) {
                       return Center(
-                        child: CircularProgressIndicator(color: _accent),
+                        child: CircularProgressIndicator(
+                          color: _accent,
+                        ),
                       );
                     }
 
@@ -539,12 +621,18 @@ class _AddPostScreenState extends State<AddPostScreen> {
 
           Text(
             'Photo ${index + 1}',
-            style: TextStyle(color: _text, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: _text,
+              fontWeight: FontWeight.bold,
+            ),
           ),
 
           TextButton.icon(
             onPressed: _busy ? null : () => _removeImage(index),
-            icon: const Icon(Icons.close, size: 16),
+            icon: const Icon(
+              Icons.close,
+              size: 16,
+            ),
             label: const Text('Remove'),
           ),
         ],
@@ -566,13 +654,20 @@ class _AddPostScreenState extends State<AddPostScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.add_photo_alternate_outlined, color: _accent, size: 48),
+            Icon(
+              Icons.add_photo_alternate_outlined,
+              color: _accent,
+              size: 48,
+            ),
 
             const SizedBox(height: 10),
 
             Text(
               'Add up to 5 pictures',
-              style: TextStyle(color: _text, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: _text,
+                fontWeight: FontWeight.bold,
+              ),
             ),
 
             const SizedBox(height: 4),
@@ -592,7 +687,10 @@ class _AddPostScreenState extends State<AddPostScreen> {
       children: [
         Text(
           '${_selectedImages.length} of 5 photos selected',
-          style: TextStyle(color: _text, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: _text,
+            fontWeight: FontWeight.bold,
+          ),
         ),
 
         const SizedBox(height: 10),
@@ -602,7 +700,8 @@ class _AddPostScreenState extends State<AddPostScreen> {
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: _selectedImages.length,
-            itemBuilder: (context, index) => _selectedPhotoCard(index),
+            itemBuilder: (context, index) =>
+                _selectedPhotoCard(index),
           ),
         ),
 
@@ -610,7 +709,10 @@ class _AddPostScreenState extends State<AddPostScreen> {
 
         Text(
           'Tap a photo to enlarge it. Swipe to see more.',
-          style: TextStyle(fontSize: 12, color: _secondary),
+          style: TextStyle(
+            fontSize: 12,
+            color: _secondary,
+          ),
         ),
       ],
     );
@@ -630,14 +732,20 @@ class _AddPostScreenState extends State<AddPostScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.lightbulb_outline, color: _accent),
+              Icon(
+                Icons.lightbulb_outline,
+                color: _accent,
+              ),
 
               const SizedBox(width: 8),
 
               Expanded(
                 child: Text(
                   'Optional Photo Tips',
-                  style: TextStyle(color: _text, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: _text,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
 
@@ -648,7 +756,11 @@ class _AddPostScreenState extends State<AddPostScreen> {
                     _showPhotoTips = false;
                   });
                 },
-                icon: Icon(Icons.close, color: _text, size: 19),
+                icon: Icon(
+                  Icons.close,
+                  color: _text,
+                  size: 19,
+                ),
               ),
             ],
           ),
@@ -659,7 +771,10 @@ class _AddPostScreenState extends State<AddPostScreen> {
             '• Tap the screen to focus if your camera supports it.\n'
             '• You can post any picture you like, even '
             'if the lighting is not perfect.',
-            style: TextStyle(color: _secondary, height: 1.5),
+            style: TextStyle(
+              color: _secondary,
+              height: 1.5,
+            ),
           ),
         ],
       ),
@@ -680,7 +795,10 @@ class _AddPostScreenState extends State<AddPostScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.camera_alt_outlined, color: _accent),
+              Icon(
+                Icons.camera_alt_outlined,
+                color: _accent,
+              ),
 
               const SizedBox(width: 8),
 
@@ -726,7 +844,10 @@ class _AddPostScreenState extends State<AddPostScreen> {
 
           Text(
             'Up to 5 pictures, 10 MB each. Photos are optional.',
-            style: TextStyle(fontSize: 12, color: _secondary),
+            style: TextStyle(
+              fontSize: 12,
+              color: _secondary,
+            ),
           ),
 
           const SizedBox(height: 14),
@@ -735,8 +856,11 @@ class _AddPostScreenState extends State<AddPostScreen> {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: _busy ? null : _pickImageFromGallery,
-                  icon: const Icon(Icons.photo_library_outlined),
+                  onPressed:
+                      _busy ? null : _pickImageFromGallery,
+                  icon: const Icon(
+                    Icons.photo_library_outlined,
+                  ),
                   label: const Text('Gallery'),
                 ),
               ),
@@ -750,7 +874,9 @@ class _AddPostScreenState extends State<AddPostScreen> {
                     backgroundColor: _forest,
                     foregroundColor: Colors.white,
                   ),
-                  icon: const Icon(Icons.camera_alt_outlined),
+                  icon: const Icon(
+                    Icons.camera_alt_outlined,
+                  ),
                   label: const Text('Camera'),
                 ),
               ),
@@ -764,14 +890,21 @@ class _AddPostScreenState extends State<AddPostScreen> {
               'On Chrome, the Camera button may open a '
               'file picker depending on browser support.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: _secondary),
+              style: TextStyle(
+                fontSize: 12,
+                color: _secondary,
+              ),
             ),
           ],
 
           if (_isSelectingImage) ...[
             const SizedBox(height: 12),
 
-            Center(child: CircularProgressIndicator(color: _accent)),
+            Center(
+              child: CircularProgressIndicator(
+                color: _accent,
+              ),
+            ),
           ],
         ],
       ),
@@ -784,31 +917,42 @@ class _AddPostScreenState extends State<AddPostScreen> {
     final isDark = PlantPalColors.isDark(context);
 
     return Theme(
-      // Keep the active brightness. Do not force light mode.
+      // Keep the active brightness.
       data: baseTheme.copyWith(
         colorScheme: ColorScheme.fromSeed(
           seedColor: _forest,
           brightness: baseTheme.brightness,
         ),
         textButtonTheme: TextButtonThemeData(
-          style: TextButton.styleFrom(foregroundColor: _accent),
+          style: TextButton.styleFrom(
+            foregroundColor: _accent,
+          ),
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(foregroundColor: _accent),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: _accent,
+          ),
         ),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
-          fillColor: isDark ? const Color(0xFF304237) : Colors.white,
+          fillColor: isDark
+              ? const Color(0xFF304237)
+              : Colors.white,
           labelStyle: TextStyle(color: _secondary),
           hintStyle: TextStyle(color: _secondary),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
             borderSide: BorderSide(color: _border),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide(color: _accent, width: 2),
+            borderSide: BorderSide(
+              color: _accent,
+              width: 2,
+            ),
           ),
         ),
       ),
@@ -817,7 +961,10 @@ class _AddPostScreenState extends State<AddPostScreen> {
         appBar: AppBar(
           title: Text(
             'Create Post',
-            style: TextStyle(color: _text, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: _text,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           centerTitle: true,
           backgroundColor: _background,
@@ -826,7 +973,9 @@ class _AddPostScreenState extends State<AddPostScreen> {
         ),
         body: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 700),
+            constraints: const BoxConstraints(
+              maxWidth: 700,
+            ),
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -841,13 +990,18 @@ class _AddPostScreenState extends State<AddPostScreen> {
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.spa_outlined, color: _accent, size: 30),
+                        Icon(
+                          Icons.spa_outlined,
+                          color: _accent,
+                          size: 30,
+                        ),
 
                         const SizedBox(width: 12),
 
                         Expanded(
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
                             children: [
                               Text(
                                 'Share with PlantPal!',
@@ -863,7 +1017,9 @@ class _AddPostScreenState extends State<AddPostScreen> {
                               Text(
                                 'Share a picture, a growing tip, '
                                 'or a question with the Community.',
-                                style: TextStyle(color: _secondary),
+                                style: TextStyle(
+                                  color: _secondary,
+                                ),
                               ),
                             ],
                           ),
@@ -880,7 +1036,9 @@ class _AddPostScreenState extends State<AddPostScreen> {
                     decoration: BoxDecoration(
                       color: _card,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: _border),
+                      border: Border.all(
+                        color: _border,
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -896,34 +1054,113 @@ class _AddPostScreenState extends State<AddPostScreen> {
 
                         const SizedBox(height: 14),
 
+                        // Post Title
                         TextField(
                           controller: _titleController,
                           enabled: !_isPosting,
                           maxLength: 100,
-                          textCapitalization: TextCapitalization.sentences,
+                          textCapitalization:
+                              TextCapitalization.sentences,
                           style: TextStyle(color: _text),
                           cursorColor: _accent,
                           decoration: const InputDecoration(
                             labelText: 'Post Title',
-                            hintText: 'What would you like to share?',
+                            hintText:
+                                'What would you like to share?',
                           ),
                         ),
 
                         const SizedBox(height: 12),
 
+                        // Post Description with 10,000-word limit.
                         TextField(
                           controller: _descriptionController,
                           enabled: !_isPosting,
-                          maxLength: 1000,
-                          maxLines: 5,
+
+                          // Prevent more than 10,000 words.
+                          inputFormatters: [
+                            _PostWordLimitFormatter(
+                              onLimitReached: _warnWordLimit,
+                            ),
+                          ],
+
+                          // Update the live word counter.
+                          onChanged: (value) {
+                            setState(() {
+                              _descriptionWordCount =
+                                  _countPostWords(value);
+                            });
+                          },
+
+                          minLines: 5,
+                          maxLines: null,
                           style: TextStyle(color: _text),
                           cursorColor: _accent,
                           decoration: const InputDecoration(
                             labelText: 'Description',
-                            hintText: 'Tell the Community about your post...',
+                            hintText:
+                                'Tell the Community about your post...',
                             alignLabelWithHint: true,
                           ),
                         ),
+
+                        const SizedBox(height: 8),
+
+                        // Live word counter.
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Text(
+                            '$_descriptionWordCount / 10,000 words',
+                            style: TextStyle(
+                              color: _descriptionWordCount >=
+                                      _maxWords
+                                  ? (isDark
+                                      ? const Color(0xFFFFC36B)
+                                      : const Color(0xFF9A4A00))
+                                  : _secondary,
+                              fontWeight:
+                                  _descriptionWordCount >=
+                                          _maxWords
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
+                            ),
+                          ),
+                        ),
+
+                        // Show a warning when the limit is reached.
+                        if (_descriptionWordCount >=
+                            _maxWords) ...[
+                          const SizedBox(height: 5),
+
+                          Row(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.warning_amber_rounded,
+                                size: 18,
+                                color: isDark
+                                    ? const Color(0xFFFFC36B)
+                                    : const Color(0xFF9A4A00),
+                              ),
+
+                              const SizedBox(width: 6),
+
+                              Expanded(
+                                child: Text(
+                                  'Word limit reached. '
+                                  'Remove words to add more.',
+                                  style: TextStyle(
+                                    color: isDark
+                                        ? const Color(0xFFFFC36B)
+                                        : const Color(0xFF9A4A00),
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -936,7 +1173,11 @@ class _AddPostScreenState extends State<AddPostScreen> {
                   const SizedBox(height: 20),
 
                   if (_isPosting) ...[
-                    Center(child: CircularProgressIndicator(color: _accent)),
+                    Center(
+                      child: CircularProgressIndicator(
+                        color: _accent,
+                      ),
+                    ),
 
                     const SizedBox(height: 10),
 
@@ -955,19 +1196,25 @@ class _AddPostScreenState extends State<AddPostScreen> {
                     style: FilledButton.styleFrom(
                       backgroundColor: _forest,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 16,
+                      ),
                     ),
                     icon: const Icon(Icons.send_outlined),
                     label: Text(
                       _isPosting ? 'Posting...' : 'Share Post',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
 
                   const SizedBox(height: 10),
 
                   OutlinedButton(
-                    onPressed: _busy ? null : () => Navigator.pop(context),
+                    onPressed: _busy
+                        ? null
+                        : () => Navigator.pop(context),
                     child: const Text('Cancel'),
                   ),
                 ],
