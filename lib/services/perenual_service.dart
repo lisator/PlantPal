@@ -47,6 +47,10 @@ class PerenualService {
   final Map<int, PlantDetails> _detailsCache = {};
   String? _apiKey;
 
+  /// Skips loading the key from Firestore in tests.
+  @visibleForTesting
+  set apiKeyForTesting(String key) => _apiKey = key;
+
   Future<String> _getApiKey() async {
     if (_keyOverride.isNotEmpty) return _keyOverride;
     if (_apiKey != null) return _apiKey!;

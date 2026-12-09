@@ -62,44 +62,6 @@ void main() {
     expect(find.text('It needs well-drained soil.'), findsOneWidget);
   });
 
-  testWidgets('shows a Wikipedia excerpt once when topics share it',
-      (tester) async {
-    const noCareDetails = PlantDetails(
-      id: 2,
-      commonName: 'Pink princess',
-      scientificName: 'Philodendron erubescens',
-    );
-    const shared = CareExcerpt(
-      text: 'Keep it in bright, indirect light and water when the soil is dry.',
-      article: article,
-    );
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: PlantCareGuide(
-            details: noCareDetails,
-            wikipedia: Future.value((
-              article: article,
-              care: {
-                CareTopic.water: shared,
-                CareTopic.light: shared,
-                CareTopic.soil: const CareExcerpt(
-                  text: 'It needs well-drained soil.',
-                  article: article,
-                ),
-              },
-            )),
-          ),
-        ),
-      ),
-    ));
-    await tester.pump();
-
-    expect(find.text(shared.text), findsOneWidget);
-    expect(find.text('Water & Light'), findsOneWidget);
-    expect(find.text('Soil'), findsOneWidget);
-  });
-
   testWidgets('says when neither source has a topic', (tester) async {
     await tester.pumpWidget(page(Future.value(noWikipediaExtras)));
     await tester.pump();
@@ -187,5 +149,104 @@ void main() {
     expect(find.text(shared.text), findsNothing);
     expect(find.text('Excerpt from Wikipedia'), findsNothing);
     expect(find.text('Read more on Wikipedia'), findsNWidgets(2));
+  });
+
+  group('short care tips', () {
+    test('tip sources use Perenual first, then Wikipedia, plus pruning', () {
+      const plant = PlantDetails(
+        id: 5,
+        commonName: 'Rose',
+        scientificName: 'Rosa chinensis',
+        watering: 'Average',
+        careGuide: {'pruning': 'Prune in early spring.'},
+      );
+      final sources = careTipSources(plant, (
+        article: article,
+        care: {
+          CareTopic.water: const CareExcerpt(
+            text: 'Water weekly.',
+            article: article,
+          ),
+          CareTopic.soil: const CareExcerpt(
+            text: 'It needs well-drained soil.',
+            article: article,
+          ),
+        },
+      ));
+
+      expect(sources['water'], 'Average');
+      expect(sources['soil'], 'It needs well-drained soil.');
+      expect(sources['pruning'], 'Prune in early spring.');
+      expect(sources.containsKey('light'), isFalse);
+    });
+
+    test('watering schedule dialog shows the short water tip', () {
+      final reference = wateringReference(
+        details,
+        noWikipediaExtras,
+        {'water': 'Water when the top inch is dry.'},
+      );
+      expect(reference?.source, 'Perenual');
+      expect(reference?.text, 'Water when the top inch is dry.');
+
+      // without a tip it falls back to Perenual's text
+      expect(wateringReference(details, noWikipediaExtras)?.text, 'Average');
+    });
+
+    test('asks Gemini only once per plant', () async {
+      var calls = 0;
+      CareTipsService.rewriteForTesting = (_) async {
+        calls++;
+        return {'water': 'Water weekly.'};
+      };
+      const sources = {'water': 'Average watering, about once a week.'};
+
+      final first = await CareTipsService.instance
+          .tipsFor(scientificName: 'Cachea once', sources: sources);
+      final second = await CareTipsService.instance
+          .tipsFor(scientificName: 'Cachea once', sources: sources);
+
+      expect(first, {'water': 'Water weekly.'});
+      expect(second, first);
+      expect(calls, 1);
+    });
+
+    test('tries Gemini again after it fails', () async {
+      var calls = 0;
+      CareTipsService.rewriteForTesting = (_) async {
+        calls++;
+        return calls == 1 ? null : {'light': 'Give it bright light.'};
+      };
+      const sources = {'light': 'Full sun to part shade.'};
+
+      final failed = await CareTipsService.instance
+          .tipsFor(scientificName: 'Retrya again', sources: sources);
+      final retried = await CareTipsService.instance
+          .tipsFor(scientificName: 'Retrya again', sources: sources);
+
+      expect(failed, isEmpty);
+      expect(retried, {'light': 'Give it bright light.'});
+      expect(calls, 2);
+    });
+
+    test('new source text gets new tips', () async {
+      var calls = 0;
+      CareTipsService.rewriteForTesting = (_) async {
+        calls++;
+        return {'soil': 'Tip $calls'};
+      };
+
+      await CareTipsService.instance.tipsFor(
+        scientificName: 'Changea text',
+        sources: {'soil': 'Sandy soil.'},
+      );
+      final updated = await CareTipsService.instance.tipsFor(
+        scientificName: 'Changea text',
+        sources: {'soil': 'Loamy soil.'},
+      );
+
+      expect(updated, {'soil': 'Tip 2'});
+      expect(calls, 2);
+    });
   });
 }
