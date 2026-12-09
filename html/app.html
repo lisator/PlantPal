@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>PlantPal App Demos, Pictures, and Features</title>
+        <!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PlantPal app walkthrough: demo videos, mobile screenshots, and feature breakdown.">
+  <title>PlantPal | App Overview</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f7ef;
+      --white: #fffefa;
+      --forest: #17392b;
+      --ink: #21362d;
+      --muted: #465c50;
+      --mint: #e8efde;
+      --border: #d7dfd2;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 1rem/1.65 system-ui, sans-serif;
+    }
+    a { color: inherit; text-underline-offset: .2em; }
+    a:focus-visible { outline: 3px solid #356847; outline-offset: 4px; }
+    h1, h2, h3, p, ul, figure { margin: 0; }
+    h1, h2 { font-family: Georgia, serif; font-weight: 500; line-height: 1.1; }
+    .wrap { width: min(68rem, calc(100% - 2.5rem)); margin-inline: auto; }
+
+    /* site navigation bar, shared across pages */
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .4rem 1rem;
+      padding-block: .55rem;
+    }
+    .brand {
+      font: 600 1.35rem/1 Georgia, serif;
+      color: var(--forest);
+      text-decoration: none;
+    }
+    .nav-links { display: flex; flex-wrap: wrap; gap: .25rem; list-style: none; padding: 0; }
+    .nav-links > li { position: relative; }
+    .nav-links a, .nav-links summary {
+      display: block;
+      padding: .45rem .85rem;
+      border-radius: .45rem;
+      color: var(--forest);
+      font-weight: 650;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .nav-links summary { list-style: none; }
+    .nav-links summary::-webkit-details-marker { display: none; }
+    .nav-links summary::after { content: " ▾"; font-size: .8em; }
+    .nav-links a:hover, .nav-links summary:hover, details[open] > summary, .nav-links .current { background: var(--mint); }
+    .nav-links a:focus-visible, .nav-links summary:focus-visible { outline: 3px solid #356847; outline-offset: 2px; }
+    .nav-links details ul {
+      position: absolute;
+      left: 0;
+      top: calc(100% + .3rem);
+      min-width: 12rem;
+      list-style: none;
+      padding: .35rem;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: .6rem;
+      box-shadow: 0 8px 24px rgba(23, 57, 43, .12);
+    }
+    .nav-links > li:last-child details ul { left: auto; right: 0; }
+    .nav-links details a { font-weight: 500; }
+
+    /* hero header */
+    header {
+      background: var(--forest);
+      color: var(--white);
+      padding-block: clamp(3.4rem, 9vw, 6.5rem);
+    }
+    h1 { font-size: clamp(2.9rem, 8vw, 6.5rem); margin-bottom: 1.15rem; }
+    .intro {
+      max-width: 44rem;
+      color: #e5eee6;
+      font-size: clamp(1.02rem, 2vw, 1.2rem);
+    }
+
+    /* section jump bar */
+    .jump-nav { background: var(--mint); border-bottom: 1px solid var(--border); }
+    .jump-nav ul { display: flex; flex-wrap: wrap; gap: .35rem .6rem; list-style: none; padding: .65rem 0; }
+    .jump-nav a { display: block; padding: .35rem .75rem; font-weight: 650; border-radius: .4rem; text-decoration: none; color: var(--forest); }
+    .jump-nav a:hover { background: var(--white); }
+
+    main { padding-block: clamp(2.5rem, 6vw, 4rem); }
+    section + section { margin-top: clamp(2.5rem, 6vw, 3.5rem); }
+    section { scroll-margin-top: 4.5rem; }
+    h2 { font-size: clamp(1.85rem, 4vw, 2.65rem); color: var(--forest); margin-bottom: .6rem; }
+    .section-lead { color: var(--muted); max-width: 46rem; margin-bottom: 1.4rem; }
+
+    /* demo videos grid */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+      gap: 1.2rem;
+    }
+    .media-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: .85rem;
+      padding: 1.25rem;
+    }
+    .media-card h3 { color: var(--forest); font-size: 1.1rem; margin-bottom: .3rem; }
+    .media-card p { color: var(--muted); font-size: .95rem; margin-bottom: .9rem; }
+    .video-frame {
+      aspect-ratio: 16 / 9;
+      background: var(--mint);
+      border: 1px solid var(--border);
+      border-radius: .6rem;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .video-frame video,
+    .video-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    /* mobile screenshots gallery */
+    .screen-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+      gap: 1.1rem;
+    }
+    .screen-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: .85rem;
+      padding: 1rem;
+    }
+    .screen-slot {
+      aspect-ratio: 9 / 19.5;
+      background: var(--mint);
+      border: 1px solid var(--border);
+      border-radius: .6rem;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: .9rem;
+      text-align: center;
+      padding: 1rem;
+    }
+    .screen-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .screen-card figcaption {
+      margin-top: .75rem;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+    .screen-card strong {
+      display: block;
+      color: var(--forest);
+      font-size: 1rem;
+      margin-bottom: .15rem;
+    }
+
+    /* detailed feature breakdown */
+    .feature-list {
+      display: grid;
+      gap: 1rem;
+    }
+    .feature-row {
+      display: grid;
+      grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr);
+      gap: .6rem 2rem;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: .85rem;
+      padding: clamp(1.2rem, 3vw, 1.75rem);
+    }
+    .feature-row h3 {
+      font-family: Georgia, serif;
+      font-weight: 500;
+      font-size: 1.35rem;
+      line-height: 1.2;
+      color: var(--forest);
+    }
+    .feature-row ul {
+      padding-inline-start: 1.2rem;
+      color: var(--ink);
+    }
+    .feature-row li + li { margin-top: .35rem; }
+
+    /* bottom call to action */
+    .cta {
+      background: var(--mint);
+      border-radius: .85rem;
+      padding: clamp(1.5rem, 4vw, 2.5rem);
+      text-align: center;
+    }
+    .cta p { color: var(--muted); margin-bottom: 1.3rem; }
+    .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+    .button {
+      display: inline-block;
+      padding: .95rem 1.6rem;
+      border-radius: .6rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      text-decoration: none;
+      border: 2px solid var(--forest);
+      transition: background .15s, color .15s;
+    }
+    .button.primary { background: var(--forest); color: var(--white); }
+    .button.primary:hover { background: #24513d; border-color: #24513d; }
+    .button.secondary { color: var(--forest); }
+    .button.secondary:hover { background: var(--forest); color: var(--white); }
+
+    footer {
+      padding-block: 1.4rem;
+      color: var(--muted);
+      font-size: .9rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 41rem) {
+      .feature-row { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 30rem) {
+      .button { width: 100%; text-align: center; }
+    }
+  </style>
+    </head>
+    <body>
+        <nav class="site-nav" aria-label="Site">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html">PlantPal</a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li>
+          <details>
+            <summary class="current">App</summary>
+            <ul>
+              <li><a href="PlantPal_App.html" aria-current="page">App overview</a></li>
+              <li><a href="#demo-videos">Demo videos</a></li>
+              <li><a href="#pictures">Pictures</a></li>
+          </details>
+          <header>
+    <div class="wrap">
+      <h1>Inside<br>PlantPal</h1>
+      <p class="intro">Explore how PlantPal works in practice—from snapping photos for AI identification and health checks to tracking watering schedules and sharing tips with the plant community.</p>
+    </div>
+  </header>
+
+  <nav class="jump-nav" aria-label="Jump to a section">
+    <ul class="wrap">
+      <li><a href="#demo-videos">Demo videos</a></li>
+      <li><a href="#pictures">Pictures</a></li>
+      <li><a href="#features">Features</a></li>
+    </ul>
+  </nav>
+
+  <main class="wrap">
+    <section id="demo-videos" aria-labelledby="videos-title">
+      <h2 id="videos-title">Demo videos</h2>
+      <p class="section-lead">Short walkthroughs showing PlantPal running on device across its core workflows.</p>
+      <div class="video-grid">
+        <article class="media-card">
+          <h3>Full App Walkthrough</h3>
+          <p>End-to-end tour covering sign-in, dashboard reminders, plant search, and profile settings.</p>
+          <div class="video-frame">
+            <!-- Replace with <video controls src="..."></video> or <iframe> -->
+            <span>Demo video 1 placeholder</span>
+          </div>
+        </article>
+        <article class="media-card">
+          <h3>Multi-Photo AI Health Check</h3>
+          <p>Submitting up to five photos to Kindwise and saving the diagnosis to a plant's history.</p>
+          <div class="video-frame">
+            <!-- Replace with <video controls src="..."></video> or <iframe> -->
+            <span>Demo video 2 placeholder</span>
+          </div>
+        </article>
+        <article class="media-card">
+          <h3>Community Feed &amp; Interactions</h3>
+          <p>Creating posts, filtering by followed accounts, leaving threaded comments, and bookmarking tips.</p>
+          <div class="video-frame">
+            <!-- Replace with <video controls src="..."></video> or <iframe> -->
+            <span>Demo video 3 placeholder</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="pictures" aria-labelledby="pictures-title">
+      <h2 id="pictures-title">Pictures</h2>
+      <p class="section-lead">Screenshots from the mobile build showing each main screen in action.</p>
+      <div class="screen-grid">
+        <figure class="screen-card">
+          <div class="screen-slot">
+            <!-- Replace with <img src="..." alt="PlantPal Dashboard screen"> -->
+            <span>Dashboard screenshot</span>
+          </div>
+          <figcaption>
+            <strong>Dashboard</strong>
+            Personalized greeting, collection summary, due watering alerts, and recent community activity.
+          </figcaption>
+        </figure>
+
+        <figure class="screen-card">
+          <div class="screen-slot">
+            <!-- Replace with <img src="..." alt="PlantPal AI Plant Analysis screen"> -->
+            <span>AI Analysis screenshot</span>
+          </div>
+          <figcaption>
+            <strong>AI Plant &amp; Health Analysis</strong>
+            Multi-photo upload preview with common names, health confidence, and suggested treatments.
+          </figcaption>
+        </figure>
+
+        <figure class="screen-card">
+          <div class="screen-slot">
+            <!-- Replace with <img src="..." alt="PlantPal My Plants screen"> -->
+            <span>My Plants screenshot</span>
+          </div>
+          <figcaption>
+            <strong>My Plants &amp; History</strong>
+            Saved plant profiles with collapsible care guides, watering intervals, and past checkups.
+          </figcaption>
+        </figure>
+
+        <figure class="screen-card">
+          <div class="screen-slot">
+            <!-- Replace with <img src="..." alt="PlantPal Community Feed screen"> -->
+            <span>Community screenshot</span>
+          </div>
+          <figcaption>
+            <strong>Community Feed</strong>
+            Photo posts with likes, threaded replies, saved bookmarks, and Following/Everyone filters.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="features" aria-labelledby="features-title">
+      <h2 id="features-title">Features</h2>
+      <p class="section-lead">A closer look at the capabilities built into PlantPal across Flutter, Firebase, and external plant APIs.</p>
+      <div class="feature-list">
+        <article class="feature-row">
+          <h3>AI Identification &amp; Health Checks</h3>
+          <ul>
+            <li>Capture live camera photos or upload up to five images per request, with previews and individual removal before submitting.</li>
+            <li>Powered by Kindwise via Cloudflare Workers to identify species and flag potential diseases or pests with treatment suggestions.</li>
+            <li>Attach new analyses directly to existing plants in your collection or create a new plant entry on the spot.</li>
+          </ul>
+        </article>
+
+        <article class="feature-row">
+          <h3>Plant Search &amp; Care Guides</h3>
+          <ul>
+            <li>Search thousands of species using Perenual data, supplemented with Wikipedia excerpts and Gemini-generated care summaries when details are sparse.</li>
+            <li>View clear watering, sunlight, and soil recommendations formatted into collapsible sections for quick scanning.</li>
+          </ul>
+        </article>
+
+        <article class="feature-row">
+          <h3>My Plants &amp; Watering Schedules</h3>
+          <ul>
+            <li>Maintain a persistent personal plant collection synced with Cloud Firestore across sessions and devices.</li>
+            <li>Track chronological health checkups per plant with older entries collapsed automatically to keep histories clean.</li>
+            <li>Configure custom watering schedules with visual status indicators and dashboard reminders when plants are due.</li>
+          </ul>
+        </article>
+
+        <article class="feature-row">
+          <h3>Community &amp; Profiles</h3>
+          <ul>
+            <li>Publish plant photos and questions hosted via Cloudinary, and toggle feeds between everyone and followed accounts.</li>
+            <li>Engage through likes, threaded comments and replies, user follows, and bookmarked posts.</li>
+            <li>Customize your user profile, notification preferences, and light, dark, or system theme appearance.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="cta" aria-label="Explore more">
+      <p>Want to see how the team planned, built, and tested these features over four sprints?</p>
+      <div class="buttons">
+        <a class="button primary" href="PlantPal_Sprints.html">See how we got here</a>
+        <a class="button secondary" href="index.html">Back to project overview</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">PlantPal · NMSU Computer Science senior project · Fall 2026</div>
+  </footer>
+  <script>
+    const menus = document.querySelectorAll('.nav-links details');
+    menus.forEach(menu => menu.addEventListener('toggle', () => {
+      if (menu.open) menus.forEach(other => { if (other !== menu) other.open = false; });
+    }));
+    document.addEventListener('click', event => {
+      menus.forEach(menu => { if (!menu.contains(event.target)) menu.open = false; });
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') menus.forEach(menu => { menu.open = false; });
+    });
+  </script>
+</body>
+</html>
