@@ -1,6 +1,6 @@
 # 🌱 PlantPal
 
-**Grow together, one leaf at a time.**
+**Helping your Plants Thrive.**
 
 PlantPal helps plant owners identify plants, discover potential health issues, and build better plant care habits. Users can manage their personal plant collections, receive watering reminders, and connect with other plant enthusiasts in one application.
 
