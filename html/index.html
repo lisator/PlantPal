@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PlantPal: identify plants, check their health, track watering, and connect with other plant owners.">
+  <title>PlantPal | Project Overview</title>
+  <style>
+    /* same colors and fonts as PlantPal_Sprints.html */
+    :root {
+      color-scheme: light;
+      --paper: #f6f7ef;
+      --white: #fffefa;
+      --forest: #17392b;
+      --ink: #21362d;
+      --muted: #465c50;
+      --mint: #e8efde;
+      --border: #d7dfd2;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 1rem/1.65 system-ui, sans-serif;
+    }
+    h1, h2, h3, p, ul { margin: 0; }
+    h1, h2 { font-family: Georgia, serif; font-weight: 500; line-height: 1.1; }
+    .wrap { width: min(68rem, calc(100% - 2.5rem)); margin-inline: auto; }
+
+    header {
+      background: var(--forest);
+      color: var(--white);
+      padding-block: clamp(3.4rem, 9vw, 6.5rem);
+    }
+    h1 { font-size: clamp(3.2rem, 10vw, 6.5rem); margin-bottom: .6rem; }
+    .tagline {
+      font: italic 500 clamp(1.2rem, 2.6vw, 1.6rem)/1.3 Georgia, serif;
+      color: #cfe3d3;
+      margin-bottom: 1.1rem;
+    }
+    .intro {
+      max-width: 44rem;
+      color: #e5eee6;
+      font-size: clamp(1.02rem, 2vw, 1.2rem);
+      margin-bottom: 2.2rem;
+    }
+    .buttons { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .button {
+      display: inline-block;
+      padding: .95rem 1.6rem;
+      border-radius: .6rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      text-decoration: none;
+      border: 2px solid var(--mint);
+      transition: background .15s, color .15s;
+    }
+    /* main button is filled, the other is outlined */
+    .button.primary { background: var(--mint); color: var(--forest); }
+    .button.primary:hover { background: var(--white); border-color: var(--white); }
+    .button.secondary { color: var(--white); }
+    .button.secondary:hover { background: var(--mint); color: var(--forest); }
+    .button:focus-visible { outline: 3px solid #8fc4a0; outline-offset: 4px; }
+
+    main { padding-block: clamp(2.5rem, 6vw, 4rem); }
+    section + section { margin-top: clamp(2.5rem, 6vw, 3.5rem); }
+    h2 { font-size: clamp(1.85rem, 4vw, 2.65rem); color: var(--forest); margin-bottom: 1.2rem; }
+
+    /* feature cards */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+      gap: 1rem;
+      list-style: none;
+      padding: 0;
+    }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: .85rem;
+      padding: 1.3rem 1.4rem;
+    }
+    .card h3 { color: var(--forest); font-size: 1.1rem; margin-bottom: .35rem; }
+    .card p { color: var(--muted); }
+
+    /* tech stack and team tables */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: .85rem;
+      overflow: hidden;
+    }
+    th, td { text-align: left; padding: .8rem 1.1rem; vertical-align: top; }
+    th { background: var(--mint); color: var(--forest); font-weight: 700; }
+    tr + tr td { border-top: 1px solid var(--border); }
+    td:first-child { font-weight: 650; color: var(--forest); white-space: nowrap; }
+
+    .note { margin-top: .8rem; color: var(--muted); }
+
+    /* site navigation bar, shared by every page */
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .4rem 1rem;
+      padding-block: .55rem;
+    }
+    .brand {
+      font: 600 1.35rem/1 Georgia, serif;
+      color: var(--forest);
+      text-decoration: none;
+    }
+    .nav-links { display: flex; flex-wrap: wrap; gap: .25rem; list-style: none; padding: 0; }
+    .nav-links > li { position: relative; }
+    .nav-links a, .nav-links summary {
+      display: block;
+      padding: .45rem .85rem;
+      border-radius: .45rem;
+      color: var(--forest);
+      font-weight: 650;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .nav-links summary { list-style: none; }
+    .nav-links summary::-webkit-details-marker { display: none; }
+    .nav-links summary::after { content: " ▾"; font-size: .8em; }
+    .nav-links a:hover, .nav-links summary:hover, details[open] > summary { background: var(--mint); }
+    .nav-links a[aria-current="page"] { background: var(--mint); }
+    .nav-links a:focus-visible, .nav-links summary:focus-visible { outline: 3px solid #356847; outline-offset: 2px; }
+    /* dropdown menus */
+    .nav-links details ul {
+      position: absolute;
+      left: 0;
+      top: calc(100% + .3rem);
+      min-width: 12rem;
+      list-style: none;
+      padding: .35rem;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: .6rem;
+      box-shadow: 0 8px 24px rgba(23, 57, 43, .12);
+    }
+    /* the last menu opens to the left so it stays on screen */
+    .nav-links > li:last-child details ul { left: auto; right: 0; }
+    .nav-links details a { font-weight: 500; }
+
+    .cta {
+      background: var(--mint);
+      border-radius: .85rem;
+      padding: clamp(1.5rem, 4vw, 2.5rem);
+      text-align: center;
+    }
+    .cta p { color: var(--muted); margin-bottom: 1.3rem; }
+    .cta .buttons { justify-content: center; }
+    .cta .button.primary { background: var(--forest); color: var(--white); border-color: var(--forest); }
+    .cta .button.primary:hover { background: #24513d; }
+    .cta .button.secondary { color: var(--forest); border-color: var(--forest); }
+    .cta .button.secondary:hover { background: var(--forest); color: var(--white); }
+
+    footer {
+      padding-block: 1.4rem;
+      color: var(--muted);
+      font-size: .9rem;
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 30rem) {
+      .button { width: 100%; text-align: center; }
+      td:first-child { white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="site-nav" aria-label="Site">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html">PlantPal</a>
+      <ul class="nav-links">
+        <li><a href="index.html" aria-current="page">Home</a></li>
+        <li>
+          <details>
+            <summary>Sprints</summary>
+            <ul>
+              <li><a href="PlantPal_Sprints.html">All sprints</a></li>
+              <li><a href="PlantPal_Sprints.html#sprint-1">Sprint 1</a></li>
+              <li><a href="PlantPal_Sprints.html#sprint-2">Sprint 2</a></li>
+              <li><a href="PlantPal_Sprints.html#sprint-3">Sprint 3</a></li>
+              <li><a href="PlantPal_Sprints.html#sprint-4">Sprint 4</a></li>
+            </ul>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary>App</summary>
+            <ul>
+              <li><a href="PlantPal_App.html">App overview</a></li>
+              <li><a href="PlantPal_App.html#demo-videos">Demo videos</a></li>
+              <li><a href="PlantPal_App.html#pictures">Pictures</a></li>
+              <li><a href="PlantPal_App.html#features">Features</a></li>
+            </ul>
+          </details>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <header>
+    <div class="wrap">
+      <h1>PlantPal</h1>
+      <p class="tagline">Grow together, one leaf at a time.</p>
+      <p class="intro">PlantPal helps plant owners identify plants, discover potential health issues, and build better plant care habits. Users can manage their plant collections, get watering reminders, and connect with other plant lovers, all in one app.</p>
+      <div class="buttons">
+        <a class="button primary" href="PlantPal_App.html">See our app!</a>
+        <a class="button secondary" href="PlantPal_Sprints.html">See how we got here</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section aria-labelledby="features">
+      <h2 id="features">What PlantPal does</h2>
+      <ul class="cards">
+        <li class="card">
+          <h3>Plant identification and health</h3>
+          <p>Take or upload photos to identify a plant and spot possible health problems.</p>
+        </li>
+        <li class="card">
+          <h3>Plant care information</h3>
+          <p>Search for any plant and see watering, sunlight, and soil care tips.</p>
+        </li>
+        <li class="card">
+          <h3>My Plants</h3>
+          <p>Keep a personal plant collection and track each plant's health history.</p>
+        </li>
+        <li class="card">
+          <h3>Watering reminders</h3>
+          <p>Set a watering schedule for each plant and get reminded when it's due.</p>
+        </li>
+        <li class="card">
+          <h3>Community</h3>
+          <p>Share photos and posts, comment, reply, like, follow other users, and save posts.</p>
+        </li>
+        <li class="card">
+          <h3>Personalization</h3>
+          <p>Edit your profile, choose notification settings, and pick light, dark, or device appearance.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="tech">
+      <h2 id="tech">How it's built</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Technology</th><th>What it's used for</th></tr></thead>
+          <tbody>
+            <tr><td>Flutter &amp; Dart</td><td>The app itself, on Android, iOS, and web</td></tr>
+            <tr><td>Firebase</td><td>Sign-in, the database, Cloud Functions, and App Check</td></tr>
+            <tr><td>Kindwise</td><td>Plant identification and health analysis</td></tr>
+            <tr><td>Perenual, Wikipedia &amp; Gemini</td><td>Plant information and short, AI-written care tips</td></tr>
+            <tr><td>Cloudinary &amp; Cloudflare Workers</td><td>Image hosting and API connections</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="team">
+      <h2 id="team">Our team</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Team member</th><th>Contributions</th></tr></thead>
+          <tbody>
+            <tr><td>R-leen Barragan</td><td>Community, profiles, settings, authentication, and security</td></tr>
+            <tr><td>Brittany</td><td>App navigation, plant search, plant care information, and watering schedules and indicators</td></tr>
+            <tr><td>Breeze</td><td>AI plant identification, plant health analysis, external API integration, and health analysis history</td></tr>
+            <tr><td>Lisa</td><td>Firebase backend, database management, data storage, and backend integration</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">The app's design was planned together as a team.</p>
+    </section>
+
+    <section class="cta" aria-label="Explore more">
+      <p>Built over four two-week sprints as a Computer Science senior project at New Mexico State University, Fall 2026.</p>
+      <div class="buttons">
+        <a class="button primary" href="PlantPal_App.html">See our app!</a>
+        <a class="button secondary" href="PlantPal_Sprints.html">See how we got here</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">PlantPal · NMSU Computer Science senior project · Fall 2026</div>
+  </footer>
+
+  <script>
+    // only one dropdown open at a time; close them on an outside click or Escape
+    const menus = document.querySelectorAll('.nav-links details');
+    menus.forEach(menu => menu.addEventListener('toggle', () => {
+      if (menu.open) menus.forEach(other => { if (other !== menu) other.open = false; });
+    }));
+    document.addEventListener('click', event => {
+      menus.forEach(menu => { if (!menu.contains(event.target)) menu.open = false; });
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') menus.forEach(menu => { menu.open = false; });
+    });
+  </script>
+</body>
+</html>
