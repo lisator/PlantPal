@@ -139,9 +139,99 @@
       main { padding-block: .75rem; }
       .sprint, .results { break-inside: avoid; }
     }
+
+    /* site navigation bar, same as index.html */
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .4rem 1rem;
+      padding-block: .55rem;
+    }
+    .site-nav .brand {
+      padding: 0;
+      font: 600 1.35rem/1 Georgia, serif;
+      color: var(--forest);
+      text-decoration: none;
+    }
+    .site-nav .nav-links { display: flex; flex-wrap: wrap; gap: .25rem; list-style: none; padding: 0; }
+    .nav-links > li { position: relative; }
+    .nav-links a, .nav-links summary {
+      display: block;
+      padding: .45rem .85rem;
+      border-radius: .45rem;
+      color: var(--forest);
+      font-weight: 650;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .nav-links summary { list-style: none; }
+    .nav-links summary::-webkit-details-marker { display: none; }
+    .nav-links summary::after { content: " ▾"; font-size: .8em; }
+    .nav-links a:hover, .nav-links summary:hover, details[open] > summary, .nav-links .current { background: var(--mint); }
+    .nav-links a:focus-visible, .nav-links summary:focus-visible { outline: 3px solid #356847; outline-offset: 2px; }
+    /* dropdown menus */
+    .site-nav .nav-links details ul {
+      display: block;
+      position: absolute;
+      left: 0;
+      top: calc(100% + .3rem);
+      min-width: 12rem;
+      list-style: none;
+      padding: .35rem;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: .6rem;
+      box-shadow: 0 8px 24px rgba(23, 57, 43, .12);
+    }
+    /* the last menu opens to the left so it stays on screen */
+    .site-nav .nav-links > li:last-child details ul { left: auto; right: 0; }
+    .nav-links details a { font-weight: 500; }
+    /* keep section titles from hiding under the sticky bar */
+    .sprint, .results { scroll-margin-top: 4.5rem; }
   </style>
 </head>
 <body>
+  <nav class="site-nav" aria-label="Site">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html">PlantPal</a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li>
+          <details>
+            <summary class="current">Sprints</summary>
+            <ul>
+              <li><a href="PlantPal_Sprints.html">All sprints</a></li>
+              <li><a href="#sprint-1">Sprint 1</a></li>
+              <li><a href="#sprint-2">Sprint 2</a></li>
+              <li><a href="#sprint-3">Sprint 3</a></li>
+              <li><a href="#sprint-4">Sprint 4</a></li>
+            </ul>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary>App</summary>
+            <ul>
+              <li><a href="PlantPal_App.html">App overview</a></li>
+              <li><a href="PlantPal_App.html#demo-videos">Demo videos</a></li>
+              <li><a href="PlantPal_App.html#pictures">Pictures</a></li>
+              <li><a href="PlantPal_App.html#features">Features</a></li>
+            </ul>
+          </details>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
   <header>
     <div class="wrap">
       <h1>PlantPal<br>Sprints 1–4</h1>
@@ -282,5 +372,21 @@
       </figure>
     </section>
   </main>
+
+  <script>
+    // only one dropdown open at a time; close them on an outside click, Escape, or after picking a link
+    const menus = document.querySelectorAll('.nav-links details');
+    menus.forEach(menu => menu.addEventListener('toggle', () => {
+      if (menu.open) menus.forEach(other => { if (other !== menu) other.open = false; });
+    }));
+    document.addEventListener('click', event => {
+      menus.forEach(menu => {
+        if (!menu.contains(event.target) || event.target.closest('a')) menu.open = false;
+      });
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') menus.forEach(menu => { menu.open = false; });
+    });
+  </script>
 </body>
 </html>
