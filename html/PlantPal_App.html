@@ -1,12 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>PlantPal App Demos, Pictures, and Features</title>
-        <!doctype html>
-<html lang="en">
-<head>
+  <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="PlantPal app walkthrough: demo videos, mobile screenshots, and feature breakdown.">
@@ -51,12 +45,13 @@
       gap: .4rem 1rem;
       padding-block: .55rem;
     }
-    .brand {
+    .site-nav .brand {
+      padding: 0;
       font: 600 1.35rem/1 Georgia, serif;
       color: var(--forest);
       text-decoration: none;
     }
-    .nav-links { display: flex; flex-wrap: wrap; gap: .25rem; list-style: none; padding: 0; }
+    .site-nav .nav-links { display: flex; flex-wrap: wrap; gap: .25rem; list-style: none; padding: 0; }
     .nav-links > li { position: relative; }
     .nav-links a, .nav-links summary {
       display: block;
@@ -84,7 +79,7 @@
       border-radius: .6rem;
       box-shadow: 0 8px 24px rgba(23, 57, 43, .12);
     }
-    .nav-links > li:last-child details ul { left: auto; right: 0; }
+    .site-nav .nav-links > li:last-child details ul { left: auto; right: 0; }
     .nav-links details a { font-weight: 500; }
 
     /* hero header */
@@ -253,25 +248,44 @@
   </style>
     </head>
     <body>
-        <nav class="site-nav" aria-label="Site">
-    <div class="wrap nav-inner">
-      <a class="brand" href="index.html">PlantPal</a>
-      <ul class="nav-links">
-        <li><a href="index.html">Home</a></li>
-        <li>
-          <details>
-            <summary class="current">App</summary>
-            <ul>
-              <li><a href="PlantPal_App.html" aria-current="page">App overview</a></li>
-              <li><a href="#demo-videos">Demo videos</a></li>
-              <li><a href="#pictures">Pictures</a></li>
-          </details>
-          <header>
-    <div class="wrap">
-      <h1>Inside<br>PlantPal</h1>
-      <p class="intro">Explore how PlantPal works in practice—from snapping photos for AI identification and health checks to tracking watering schedules and sharing tips with the plant community.</p>
-    </div>
-  </header>
+      <nav class="site-nav" aria-label="Site">
+        <div class="wrap nav-inner">
+          <a class="brand" href="index.html">PlantPal</a>
+          <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li>
+              <details>
+                <summary>Sprints</summary>
+                <ul>
+                  <li><a href="PlantPal_Sprints.html">All sprints</a></li>
+                  <li><a href="#sprint-1">Sprint 1</a></li>
+                  <li><a href="#sprint-2">Sprint 2</a></li>
+                  <li><a href="#sprint-3">Sprint 3</a></li>
+                  <li><a href="#sprint-4">Sprint 4</a></li>
+                </ul>
+              </details>
+            </li>
+            <li>
+              <details>
+                <summary class ="current">App</summary>
+                <ul>
+                  <li><a href="PlantPal_App.html">App overview</a></li>
+                  <li><a href="PlantPal_App.html#demo-videos">Demo videos</a></li>
+                  <li><a href="PlantPal_App.html#pictures">Pictures</a></li>
+                  <li><a href="PlantPal_App.html#features">Features</a></li>
+                </ul>
+              </details>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    
+      <header>
+        <div class="wrap">
+          <h1>Inside<br>PlantPal</h1>
+          <p class="intro">Explore how PlantPal works in practice—from snapping photos for AI identification and health checks to tracking watering schedules and sharing tips with the plant community.</p>
+        </div>
+      </header>
 
   <nav class="jump-nav" aria-label="Jump to a section">
     <ul class="wrap">
