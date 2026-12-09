@@ -158,7 +158,6 @@
       padding: 1rem;
     }
     .screen-slot {
-      aspect-ratio: 9 / 19.5;
       background: var(--mint);
       border: 1px solid var(--border);
       border-radius: .6rem;
@@ -172,8 +171,7 @@
     }
     .screen-slot img {
       width: 100%;
-      height: 100%;
-      object-fit: cover;
+      height: auto;
       display: block;
     }
     .screen-card figcaption {
@@ -321,8 +319,7 @@
       <div class="screen-grid">
         <figure class="screen-card">
           <div class="screen-slot">
-            <!-- Replace with <img src="..." alt="PlantPal Dashboard screen"> -->
-            <span>Dashboard screenshot</span>
+            <img src="Pictures/dashboard.png" alt="PlantPal Dashboard screen">
           </div>
           <figcaption>
             <strong>Dashboard</strong>
@@ -332,8 +329,7 @@
 
         <figure class="screen-card">
           <div class="screen-slot">
-            <!-- Replace with <img src="..." alt="PlantPal AI Plant Analysis screen"> -->
-            <span>AI Analysis screenshot</span>
+            <img src="Pictures/Plant_Analysis.png" alt="PlantPal AI Plant Analysis screen">
           </div>
           <figcaption>
             <strong>AI Plant &amp; Health Analysis</strong>
@@ -343,8 +339,7 @@
 
         <figure class="screen-card">
           <div class="screen-slot">
-            <!-- Replace with <img src="..." alt="PlantPal My Plants screen"> -->
-            <span>My Plants screenshot</span>
+            <img src="Pictures/my_plants.png" alt="PlantPal My Plants screen">
           </div>
           <figcaption>
             <strong>My Plants &amp; History</strong>
@@ -354,8 +349,7 @@
 
         <figure class="screen-card">
           <div class="screen-slot">
-            <!-- Replace with <img src="..." alt="PlantPal Community Feed screen"> -->
-            <span>Community screenshot</span>
+            <img src="Pictures/community.png" alt="PlantPal Community Feed screen">
           </div>
           <figcaption>
             <strong>Community Feed</strong>
@@ -430,5 +424,5 @@
       if (event.key === 'Escape') menus.forEach(menu => { menu.open = false; });
     });
   </script>
-</body>
+    </body>
 </html>
